@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  password      String?
+  image         String?
+  progress      GameProgress?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model GameProgress {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  xp            BigInt   @default(0)
+  autoCount     Int      @default(0)
+  autoGen       Float    @default(0)
+  mouseLevel    Int      @default(0)
+  mousePower    Float    @default(1)
+  boostBought   Boolean  @default(false)
+  totalClicks   BigInt   @default(0)
+  items         Json     @default("{}") // Object mapping explicit item IDs to counts
+  achievements  Json     @default("[]") // Array of achievement IDs
+  lastLogin     DateTime @default(now())
+}
